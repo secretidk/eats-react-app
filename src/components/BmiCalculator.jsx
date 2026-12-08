@@ -30,9 +30,13 @@ function BmiCalculator() {
   };
 
   return (
-    <div className="bg-white p-6 rounded-3xl shadow-md w-full max-w-sm mx-auto">
-      <h1 className="text-2xl font-black text-center text-green-700 mb-6">EATS <br />
-      <h2 className="text-2xl font-bold text-center text-green-700 mb-5"> BMI</h2></h1>
+    // Added mt-8 for spacing at the top, and fixed the title nesting
+    <div className="bg-white p-6 rounded-3xl shadow-md w-full max-w-sm mx-auto mt-8">
+      
+      <div className="text-center mb-6">
+        <h1 className="text-2xl font-black text-green-700">EATS</h1>
+        <h2 className="text-2xl font-bold text-green-700">BMI</h2>
+      </div>
 
       {/* If BMI is null, show the form. If it has a value, show the result. */}
       {bmi === null ? (
@@ -44,7 +48,7 @@ function BmiCalculator() {
             placeholder="Please enter your weight (kg)"
             value={weight}
             onChange={(e) => setWeight(e.target.value)}
-            className="w-full p-2 mb-4 bg-green-600 text-white placeholder-green-200 rounded-md text-center focus:outline-none"
+            className="w-full p-2 mb-4 bg-green-600 text-white placeholder-green-200 rounded-xl text-center focus:outline-none"
           />
 
           <div className="text-3xl font-bold text-green-700 mb-4">÷</div>
@@ -55,7 +59,7 @@ function BmiCalculator() {
             placeholder="Please enter your height (cm)"
             value={height}
             onChange={(e) => setHeight(e.target.value)}
-            className="w-full p-2 mb-6 bg-green-600 text-white placeholder-green-200 rounded-md text-center focus:outline-none"
+            className="w-full p-2 mb-6 bg-green-600 text-white placeholder-green-200 rounded-xl text-center focus:outline-none"
           />
 
           <button 
