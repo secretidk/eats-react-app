@@ -24,6 +24,7 @@ function LogMeals({ loggedMeals, onAddMeal, onRemoveMeal }) {
     <div>
       <h2 className="text-lg font-bold text-white mb-4 text-center">Log your meals for the day</h2>
       
+     <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
       {categories.map((cat) => (
         <div key={cat.id} className="bg-gray-100 rounded-2xl shadow-md mb-4 overflow-hidden">
           
@@ -77,6 +78,7 @@ function LogMeals({ loggedMeals, onAddMeal, onRemoveMeal }) {
           onRemoveMeal={() => onRemoveMeal(viewingMeal.category, viewingMeal.index)}
         />
       )}
+      </div>
     </div>
   );
 }
