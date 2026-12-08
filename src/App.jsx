@@ -1,26 +1,78 @@
+// src/App.jsx
 import { useState } from 'react';
 import StatMeter from './components/StatMeter';
 import BottomNav from './components/BottomNav';
-import MealCard from './components/MealCard';
 import BmiCalculator from './components/BmiCalculator';
 import AccountInfo from './components/AccountInfo';
+import LogMeals from './components/LogMeals';
 
 function App() {
+  // State for the active navigation tab
   const [activeTab, setActiveTab] = useState('home');
-  const [searchTerm, setSearchTerm] = useState('');
+  
+  // State for the goal advice selection
+  const [selectedGoal, setSelectedGoal] = useState(null);
 
-  const mealsData = [
-    { id: 1, name: '1x Chickenjoy', calories: 280, image: '/eats icons and images/chickenjoy.png' },
-    { id: 2, name: '2x Boiled Egg', calories: 140, image: '/eats icons and images/egg.png' },
-    { id: 3, name: '1x Chicken Adobo', calories: 410, image: '/eats icons and images/adobo.png' },
-  ];
+  // State to hold all logged meals (Lifted State)
+  const [loggedMeals, setLoggedMeals] = useState({
+    breakfast: [],
+    lunch: [],
+    dinner: []
+  });
 
-  const filteredMeals = mealsData.filter((meal) =>
-    meal.name.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  // Goal advice data
+  const goalAdvice = {
+    cut: "Cut on the typical calorie consumption by 500 calories, but maintain the current protein target consumption.",
+    maintain: "Maintain your daily current target calorie target and daily protein target.",
+    bulk: "Increase your daily current target calorie consumption by +500 calories and daily protein target (+20g)."
+  };
+
+  
+    // Function to add a meal to the state, merging quantities if the meal already exists
+  const handleAddMeal = (category, mealData, quantity) => {
+    setLoggedMeals(prev => {
+      const categoryMeals = prev[category];
+      const existingMealIndex = categoryMeals.findIndex(meal => meal.id === mealData.id);
+
+      if (existingMealIndex !== -1) {
+        // If the meal exists, update its quantity
+        const updatedMeals = [...categoryMeals];
+        updatedMeals[existingMealIndex] = {
+          ...updatedMeals[existingMealIndex],
+          quantity: updatedMeals[existingMealIndex].quantity + quantity
+        };
+        return { ...prev, [category]: updatedMeals };
+      } else {
+        // If it's a new meal, append it to the list
+        return { ...prev, [category]: [...categoryMeals, { ...mealData, quantity }] };
+      }
+    });
+  };
+
+  // Function to remove a meal from the state
+  const handleRemoveMeal = (category, index) => {
+    setLoggedMeals(prev => ({
+      ...prev,
+      [category]: prev[category].filter((_, i) => i !== index)
+    }));
+  };
+
+  // Calculate totals for the Home screen meters
+  const calculateTotals = () => {
+    let totals = { calories: 0, sodium: 0, protein: 0 };
+    Object.values(loggedMeals).forEach(categoryMeals => {
+      categoryMeals.forEach(meal => {
+        totals.calories += meal.calories * meal.quantity;
+        totals.sodium += meal.sodium * meal.quantity;
+        totals.protein += meal.protein * meal.quantity;
+      });
+    });
+    return totals;
+  };
+
+  const totals = calculateTotals();
 
   return (
-    // UPDATED: Using your local app-background.jpg image
     <div 
       className="min-h-screen flex justify-center pb-20 bg-cover bg-center bg-fixed"
       style={{ 
@@ -29,8 +81,7 @@ function App() {
     >
       <div className="w-full max-w-md relative min-h-screen">
 
-        {/* Header Home and meal tabs only */}
-
+        {/* Conditionally render the header */}
         {(activeTab === 'home' || activeTab === 'meals') && (
           <header className="bg-white/90 text-center py-4 rounded-b-2xl shadow-sm mb-4">
             <h1 className="text-2xl font-black text-green-700 tracking-wider">EATS</h1>
@@ -39,53 +90,93 @@ function App() {
 
         <main className="px-4">
           
+          {/* Home Tab Content */}
           {activeTab === 'home' && (
-            <div>
-              <h2 className="text-lg font-bold text-white mb-3">Today's intake:</h2>
-              <div className="bg-white p-4 rounded-3xl shadow-md">
-                <StatMeter label="Calorie meter" current={1500} target={3000} unit=" calories" />
-                <StatMeter label="Sodium meter" current={1800} target={2300} unit=" mg" />
-                <StatMeter label="Protein meter" current={60} target={150} unit=" g" />
-              </div>
-            </div>
-          )}
-
-          {activeTab === 'meals' && (
-            <div>
-              <h2 className="text-lg font-bold text-white mb-4">Log your meals for the day</h2>
-              <input 
-                type="text" 
-                placeholder="Search a meal" 
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full p-3 mb-4 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-green-500"
-              />
-
-              {filteredMeals.length > 0 ? (
-                filteredMeals.map((meal) => (
-                  <MealCard 
-                    key={meal.id} 
-                    name={meal.name} 
-                    calories={meal.calories} 
-                    image={meal.image} 
+            <div className="flex flex-col gap-4">
+              
+              <div>
+                <h2 className="text-lg font-bold text-white mb-3">Today's intake:</h2>
+                <div className="bg-white p-4 rounded-3xl shadow-md">
+                  {/* Meters now use the dynamically calculated totals */}
+                  <StatMeter 
+                    label="Calorie meter" 
+                    current={totals.calories} 
+                    target={3000} 
+                    unit=" calories" 
+                    tooltip="Displays the energy you gained from logged meals against your daily target." 
                   />
-                ))
-              ) : (
-                <p className="text-center text-white mt-4 bg-black/50 p-2 rounded-lg">No meals found.</p>
-              )}
+                  <StatMeter 
+                    label="Sodium meter" 
+                    current={totals.sodium} 
+                    target={2300} 
+                    unit=" mg" 
+                    tooltip="Displays the milligrams (mg) of sodium consumed from logged meals against a daily target." 
+                  />
+                  <StatMeter 
+                    label="Protein meter" 
+                    current={totals.protein} 
+                    target={150} 
+                    unit=" g" 
+                    tooltip="Displays the grams (g) of protein consumed from logged meals against a daily target." 
+                  />
+                </div>
+              </div>
+
+              <div className="bg-white p-5 rounded-3xl shadow-md text-center mb-6">
+                <h2 className="text-xl font-bold text-green-700 mb-4">Goal advice:</h2>
+                
+                <div className="flex justify-between gap-3 mb-4">
+                  <button 
+                    onClick={() => setSelectedGoal('cut')}
+                    className={`flex-1 py-1 rounded-full border text-sm transition-all ${
+                      selectedGoal === 'cut' ? 'bg-green-700 text-white border-green-700' : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-50'
+                    }`}
+                  >
+                    Cut
+                  </button>
+                  <button 
+                    onClick={() => setSelectedGoal('maintain')}
+                    className={`flex-1 py-1 rounded-full border text-sm transition-all ${
+                      selectedGoal === 'maintain' ? 'bg-green-700 text-white border-green-700' : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-50'
+                    }`}
+                  >
+                    Maintain
+                  </button>
+                  <button 
+                    onClick={() => setSelectedGoal('bulk')}
+                    className={`flex-1 py-1 rounded-full border text-sm transition-all ${
+                      selectedGoal === 'bulk' ? 'bg-green-700 text-white border-green-700' : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-50'
+                    }`}
+                  >
+                    Bulk
+                  </button>
+                </div>
+
+                <div className="bg-[#7b9e7b] text-white p-4 rounded-2xl min-h-[120px] flex items-center justify-center italic text-sm text-center">
+                  {selectedGoal ? goalAdvice[selectedGoal] : "Please choose one of the goals for an insight."}
+                </div>
+              </div>
+
             </div>
           )}
 
+          {/* Meals Tab Content */}
+          {activeTab === 'meals' && (
+            <LogMeals 
+              loggedMeals={loggedMeals} 
+              onAddMeal={handleAddMeal} 
+              onRemoveMeal={handleRemoveMeal} 
+            />
+          )}
+
+          {/* BMI Tab Content */}
           {activeTab === 'bmi' && (
-            <div>
-              <BmiCalculator />
-            </div>
+            <BmiCalculator />
           )}
 
+          {/* Account Tab Content */}
           {activeTab === 'account' && (
-           <div>
-              <AccountInfo />
-           </div>
+            <AccountInfo />
           )}
           
         </main>
