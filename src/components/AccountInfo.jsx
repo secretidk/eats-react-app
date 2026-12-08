@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { FaGoogle, FaApple, FaFacebook } from 'react-icons/fa';
 
-function AccountInfo() {
+function AccountInfo( {onLogout} ) {
   // State to toggle between view and edit mode
   const [isEditing, setIsEditing] = useState(false);
+
 
   // State to hold the user's information
   const [userData, setUserData] = useState({
@@ -84,9 +85,13 @@ function AccountInfo() {
                 <FaFacebook className="text-xl text-blue-600 cursor-pointer hover:text-blue-800" />
             </div>
 
-            <a href="#" className="block mx-auto w-max bg-green-600 text-white font-bold px-8 py-2 rounded-full hover:bg-green-700 transition">
+             <button 
+              onClick={onLogout} 
+              className="block mx-auto w-max bg-green-600 text-white font-bold px-8 py-2 rounded-full hover:bg-green-700 transition"
+             >
               Log out
-            </a>
+            </button>
+
           </div>
         ) : (
           /* EDIT MODE */
