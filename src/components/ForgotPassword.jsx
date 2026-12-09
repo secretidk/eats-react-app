@@ -29,7 +29,7 @@ function Login({ onLogin, onNavigate }) {
               <input type="checkbox" className="mr-2 rounded text-green-700 focus:ring-green-500" />
               Remember me
             </label>
-            <button type="button" onClick={() => onNavigate('forgot-password')} className="text-green-700 text-sm pl-2 hover:underline">
+            <button type="button" onClick={() => onNavigate('forgot-password')} className="text-green-700 text-sm ml-2 hover:underline">
               Forgot password?
             </button>
           </div>

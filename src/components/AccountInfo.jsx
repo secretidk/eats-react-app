@@ -1,10 +1,9 @@
 import { useState } from 'react';
 import { FaGoogle, FaApple, FaFacebook } from 'react-icons/fa';
 
-function AccountInfo( {onLogout} ) {
+function AccountInfo({ onLogout }) {
   // State to toggle between view and edit mode
   const [isEditing, setIsEditing] = useState(false);
-
 
   // State to hold the user's information
   const [userData, setUserData] = useState({
@@ -18,36 +17,40 @@ function AccountInfo( {onLogout} ) {
   // Temporary state for the edit form
   const [formData, setFormData] = useState(userData);
 
+  // Function to switch to edit mode and load current data
   const handleEditClick = () => {
-    setFormData(userData); // Load current data into the form
+    setFormData(userData);
     setIsEditing(true);
   };
 
+  // Function to save the edited data and switch back to view mode
   const handleSaveClick = (e) => {
     e.preventDefault();
-    setUserData(formData); // Save the new data
+    setUserData(formData);
     setIsEditing(false);
   };
 
   return (
     <div className="flex flex-col items-center">
       
-      {/* Curved Dome Header */}
+      {/* Curved header section */}
       <div 
-        className="bg-gray-50 w-full text-center pt-6 pb-12 relative z-10 flex flex-col items-center"
+        className="bg-gray-50 w-full text-center mb-2 pt-6 md:pt-2 pb-6 relative z-10 flex flex-col items-center rounded-t-3xl md:rounded-none"
         style={{ borderBottomLeftRadius: '50% 100px', borderBottomRightRadius: '50% 100px' }}
       >
-        <h1 className="text-3xl font-black text-green-700 mb-2">EATs</h1>
+        {/* Hides the text on desktop screens */}
+        <h1 className="text-3xl font-black text-green-700 mb-2 md:hidden">EATs</h1>
+        
         <div className="w-20 h-20 bg-green-100 border-2 border-green-700 rounded-full flex items-center justify-center">
           <img src="/eats icons and images/account-icon.png" alt="User" className="w-14 h-14 opacity-70" />
         </div>
       </div>
 
-      {/* Main Card overlapping the dome */}
+      {/* Main card overlapping the header */}
       <div className="bg-gray-50 w-full max-w-sm rounded-3xl shadow-xl p-6 -mt-8 relative z-20">
         <h2 className="text-xl font-bold text-center text-green-700 mb-6">Hello, User</h2>
 
-        {/* VIEW MODE */}
+        {/* View mode */}
         {!isEditing ? (
           <div>
             <div className="border-b border-gray-800 mb-3 pb-1">
@@ -94,7 +97,7 @@ function AccountInfo( {onLogout} ) {
 
           </div>
         ) : (
-          /* EDIT MODE */
+          /* Edit mode */
           <form onSubmit={handleSaveClick}>
             <div className="mb-3">
               <label className="block font-bold text-gray-800 text-sm mb-1">Edit Your Full Name <span className="text-red-500">*</span> :</label>
@@ -152,10 +155,6 @@ function AccountInfo( {onLogout} ) {
             <button type="submit" className="w-full text-center text-gray-700 underline text-sm flex items-center justify-center gap-2 hover:text-green-700">
               Done editing info <img src="/eats icons and images/edit-icon.png" alt="edit" className="w-4 h-4" />
             </button>
-
-            
-
-            
           </form>
         )}
       </div>
